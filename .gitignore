@@ -1,0 +1,12 @@
+*.apk
+*.zip
+*.so
+dist/
+bridge/.gradle/
+bridge/build/
+bridge/app/build/
+bridge/local.properties
+*.keystore
+*.jks
+__pycache__/
+*.pyc
