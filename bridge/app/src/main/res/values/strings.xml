@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RM12 GameSpace Bridge</string>
+    <string name="xposed_description">Open-source LSPosed bridge for RM12 Pro+ GameSpace Standalone Suite on RedMagic 10S Pro (NX789J / A16): scoped signature &amp; platform SELinux trust, hidden-API policy, FPS/GPU sysfs fallback, SM8750-AC 1200 MHz Custom Mode, Diablo->Balance GPU release, Balance pill alignment &amp; shoulder-trigger launch.</string>
+</resources>

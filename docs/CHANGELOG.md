@@ -8,7 +8,7 @@ Tested on **RedMagic 10S Pro (`NX789J`)** running **RedMagicOS `11.0.12` CN (And
   - Combined all **20 RM12 Pro+ (`12.0.21` / NebulaOS 3.0) gaming APKs** (`ZIP_STORED`, zero `oat/` bloat) + `PCGameHub` `arm64` native libraries into a single gaming-only module.
   - Bundled SoC-agnostic `/vendor/etc/perf/qapegameconfig.txt` (with SELinux `vendor_configs_file` context restoration) + `/system/etc/zte_power_policy.xml`, leaving `SM8750` thermal & powerhint untouched.
   - Included `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml` + `43` gaming-only `resetprop -n` flags (excluding `zte_feature_anti_misoperate_nubia` and non-gaming UI/lockscreen/AOD flags) + 2-bootloop auto-disable guard.
-- **Standalone LSPosed Bridge (`RM12GameSpaceBridge-v1.0.0.apk`):**
+- **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.0.apk`):**
   - Scoped `85FE217EAF539FC3` platform cert & `SELinuxMMAC` `platform_app` mapping + hidden-API policy restricted strictly to the 19 RM12 gaming `/system` apps.
   - Dynamic `cubeserver.jar` (`cn.nubia.server.cube.cpuperf.S` & `MindSyncService.gpGetDispName2ValueList`) SM8750-AC Energy Cube Custom Mode frequency unlocker (`1200 MHz` GPU / `4.47 GHz` Super / `3.53 GHz` Large CPU).
   - Diablo / Custom -> Balance `832 MHz` GPU stick bounce fix (`GameStrengthenModeCtrl` / `GameStrengthenCtrl`).

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <hidden-api-whitelisted-app package="cn.nubia.gamelauncher" />
+  <hidden-api-whitelisted-app package="cn.nubia.gameassist" />
+  <hidden-api-whitelisted-app package="cn.zte.gamefloat" />
+  <hidden-api-whitelisted-app package="cn.zte.gameaiasst" />
+  <hidden-api-whitelisted-app package="cn.nubia.gamenotes" />
+  <hidden-api-whitelisted-app package="cn.nubia.gamepad" />
+  <hidden-api-whitelisted-app package="cn.nubia.virtualgamehandle" />
+  <hidden-api-whitelisted-app package="cn.nubia.keymapcenter" />
+  <hidden-api-whitelisted-app package="com.zte.pcgame" />
+  <hidden-api-whitelisted-app package="com.zte.streamgame" />
+  <hidden-api-whitelisted-app package="com.limelight" />
+  <hidden-api-whitelisted-app package="cn.nubia.fan" />
+  <hidden-api-whitelisted-app package="cn.nubia.colorfullight" />
+  <hidden-api-whitelisted-app package="com.zte.game.plugintrigger" />
+  <hidden-api-whitelisted-app package="cn.nubia.game.networkacceleration" />
+  <hidden-api-whitelisted-app package="com.zte.gameconfig" />
+  <hidden-api-whitelisted-app package="cn.nubia.gamehelpmodule" />
+  <hidden-api-whitelisted-app package="cn.nubia.game.magicvoice" />
+  <hidden-api-whitelisted-app package="cn.nubia.gamehighlights" />
+  <hidden-api-whitelisted-app package="com.xiaoji.egggame.redmagic" />
+</config>

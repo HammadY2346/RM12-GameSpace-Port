@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="xposed_scope">
+        <item>android</item>
+        <item>cn.nubia.gamelauncher</item>
+        <item>cn.nubia.gameassist</item>
+        <item>cn.nubia.gamehighlights</item>
+    </string-array>
+</resources>

@@ -2,7 +2,7 @@
 
 **Standalone RedMagic 12 Pro+ (`RedMagicOS 12.0.21` / NebulaOS 3.0) GameSpace & Gaming Suite for the RedMagic 10S Pro (`NX789J`, RedMagicOS 11 / Android 16).**
 
-This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a single flashable KernelSU / SukiSU / Magisk module paired with a lightweight standalone LSPosed bridge APK (`RM12 GameSpace Bridge`) — leaving your stock Launcher, SystemUI, Settings, AOD, Lockscreen, and Camera completely untouched.
+This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a single flashable KernelSU / SukiSU / Magisk module paired with a lightweight, open-source LSPosed bridge APK (`RM12 GameSpace Bridge`) — leaving your stock Launcher, SystemUI, Settings, AOD, Lockscreen, and Camera completely untouched.
 
 ---
 
@@ -14,7 +14,7 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
    - **43 Verified Gaming Feature Flags + Native Hidden-API Whitelist:** Restores all Energy Cube `Show` color-filter options, 5 `Adjust operation` sliders, AI/Super Resolution/Audio/Network plugin flags via `resetprop -n` (explicitly excluding `zte_feature_anti_misoperate_nubia` so the physical red Competitive switch works normally), plus `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml`.
    - **Built-in Bootloop Guard:** Automatically disables the module if 3 consecutive boots fail to complete (`sys.boot_completed=1` clears the counter).
 
-2. **Standalone LSPosed Bridge (`RM12GameSpaceBridge-v1.0.0.apk`):**
+2. **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.0.apk` under [`bridge/`](bridge/)):**
    - **Why it is required:** RM12 Pro+ gaming APKs are signed with RedMagic's `85FE217EAF539FC3` platform certificate instead of NX789J's `DB4E3AB7` key, and Android 16 drops them to `default` / `untrusted_app` SELinux context unless bridged — which breaks real-time FPS (`0 FPS`), GPU clock (`000 MHz`), and system permissions.
    - **What `RM12 GameSpace Bridge` provides (and nothing else):**
      - Scoped platform trust & `SELinuxMMAC` `platform_app` mapping restricted strictly to the 19 RM12 gaming `/system` packages signed with `85FE217EAF539FC3`
@@ -59,11 +59,15 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 
 ---
 
-## Source
+## Repository Layout
 
-This public repository publishes documentation and compiled releases only ([included apps](docs/INCLUDED_APPS.md), [changelog](docs/CHANGELOG.md), and [Releases](../../releases)). Source code and packaging scripts are kept private; install builds from [Releases](../../releases).
+- [`module/`](module/) — Module scripts (`customize.sh`, `post-fs-data.sh`, `service.sh`, `uninstall.sh`), QAPE/Power policy configs, and hidden-API whitelist XML.
+- [`scripts/build_module.py`](scripts/build_module.py) — Reproducible module ZIP builder & verifier (`ZIP_STORED` APKs, LF check, `oat/` check).
+- [`bridge/`](bridge/) — Full Gradle source & Robolectric unit tests for `RM12 GameSpace Bridge`.
+- [`.github/workflows/build-bridge.yml`](.github/workflows/build-bridge.yml) — GitHub Actions CI building and unit-testing `RM12GameSpaceBridge-v1.0.0.apk`.
+- [`docs/INCLUDED_APPS.md`](docs/INCLUDED_APPS.md) · [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
 ## Credits & Disclaimer
 
 - Porting, reverse-engineering, module packaging, and LSPosed Bridge by **Hammad Yasin ([HammadY2346](https://github.com/HammadY2346))**.
-- Documentation is licensed under MIT ([LICENSE](LICENSE)). Original ZTE / Nubia / RedMagic APKs and libraries remain the property of their respective owners. Provided as-is; keep a backup before modifying system modules.
+- Scripts, configs, docs, and `bridge/` Java code are licensed under MIT ([LICENSE](LICENSE)). Original ZTE / Nubia / RedMagic APKs and libraries remain the property of their respective owners. Provided as-is; keep a backup before modifying system modules.

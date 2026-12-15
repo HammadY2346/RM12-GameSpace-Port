@@ -22,8 +22,8 @@ SOFTWARE.
 
 ---
 OEM Binary Notice:
-All documentation published in this repository is licensed under the MIT License
-above (bridge and module source code is kept private). Prebuilt OEM
+All scripts, build tooling, documentation, and original Xposed bridge source
+code under `bridge/` are licensed under the MIT License above. Prebuilt OEM
 APKs, native libraries, and vendor configuration files distributed in GitHub
 Releases are extracted from official RedMagic 12 Pro+ stock firmware and
 remain the intellectual property of ZTE Corporation / Nubia Technology Co., Ltd.
