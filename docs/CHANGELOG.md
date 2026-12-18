@@ -1,5 +1,17 @@
 # Changelog
 
+## `v12.0.21-r2` (2026-12-19) — Global/EU `11.0.5` & CN `11.0.13` Bootloop Fix
+
+Tested/verified against **RedMagic 10S Pro (`NX789J`)** Android 16 dumps: **`RedMagicOS 11.0.5MR1_EU`**, **`11.0.12 CN`**, and **`11.0.13MR CN`**.
+
+- **Fixed `ro.control_privapp_permissions=enforce` bootloop on Global/EU (`11.0.4 GB` / `11.0.5MR1_EU`) and CN (`11.0.13MR`):**
+  - Bundled `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` covering all 4 `/system/priv-app/` gaming packages (`cn.nubia.gamelauncher`, `cn.nubia.fan`, `cn.nubia.keymapcenter`, `cn.nubia.virtualgamehandle`), adding the missing `GET_ACCOUNTS_PRIVILEGED` (and EU-missing `READ_PRIVILEGED_PHONE_STATE` / `STOP_APP_SWITCHES`) entries required by RM12 `GameSpace.apk`.
+- **Upgraded LSPosed Bridge to `RM12GameSpaceBridge-v1.0.1.apk`:**
+  - Added scoped `privAppAllowlistHook` on `AppIdPermissionPolicy` (`checkPrivilegedPermissionAllowlistIfNeeded`, `getPrivilegedPermissionAllowlistState`, `shouldGrantPrivilegedOrOemPermission`) and `PermissionManagerServiceImpl` (`checkPrivilegedPermissionAllowlist`, `getPrivilegedPermissionAllowlistState`) with `deoptimizeAll(...)`.
+  - Replaced brittle `==` reference check in `compareSignatures` with `isPlatformSigningDetails` (`.equals()` fallback).
+  - Added `filterUnavailableRm12QnnNativeLibs` / `stripUnavailableRm12QnnNativeLibs` (`libQnnHtp.so` / `libQnnSystem.so`) in `ScanPackageUtils.applyPolicy` and `SharedLibrariesImpl.collectSharedLibraryInfos`.
+  - Added stock `cn.nubia.gamelauncher.gamecontrolpanel.PerformanceUtils` alongside RM12's `.utils.PerformanceUtils` for `hasGyroSenFun(String)`.
+
 ## `v12.0.21-r1` (2026-12-15) — Initial Public Standalone Release
 
 Tested on **RedMagic 10S Pro (`NX789J`)** running **RedMagicOS `11.0.12` CN (Android 16)**.

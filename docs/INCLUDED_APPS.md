@@ -1,8 +1,8 @@
-# Included APKs, Native Libraries & Configs (`v12.0.21-r1`)
+# Included APKs, Native Libraries & Configs (`v12.0.21-r2`)
 
-- **Flashable Module ZIP:** `RM12_GameSpace_Standalone_A16_v12.0.21-r1.zip`
-- **ZIP Size:** `1,162,254,849` bytes (`1108.41 MB`, ~`1123.05 MB` uncompressed)
-- **ZIP SHA-256:** `b530bfe287c10c026b8abcc3403e30133669f464b4c8511ada9962e80647f398`
+- **Flashable Module ZIP:** `RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`
+- **ZIP Size:** `1,162,255,542` bytes (`1108.41 MB`, ~`1123.05 MB` uncompressed)
+- **ZIP SHA-256:** `5895647dce3197625dcc854ca291076c98039f552ba97805bc9257e17bca5955`
 - **Packaged APKs:** `20` (`ZIP_STORED`, zero `oat/` bloat) + `13` `arm64` native libraries for PCGameHub
 
 ## 1. Gaming APKs (`20` apps)
@@ -52,5 +52,6 @@
 
 - `/vendor/etc/perf/qapegameconfig.txt` — SoC-agnostic RM12 QAPE game config table (SELinux `u:object_r:vendor_configs_file:s0` restored in `customize.sh` & `post-fs-data.sh`; NO `SM8850` thermal/powerhint files).
 - `/system/etc/zte_power_policy.xml` — RM12 alarm & heartbeat gaming power policies.
+- `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` — Native privileged permission allowlist for all 4 bundled `/system/priv-app/` gaming APKs (`cn.nubia.gamelauncher`, `cn.nubia.fan`, `cn.nubia.keymapcenter`, `cn.nubia.virtualgamehandle`), fixing `ro.control_privapp_permissions=enforce` bootloops on RedMagicOS `11.0.5 EU`, `11.0.4 GB`, and `11.0.13 CN`.
 - `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml` — Native hidden-API exemption for all `20` gaming packages.
 - `post-fs-data.sh` — `43` verified-safe `ro.vendor.feature.*` gaming flags via `resetprop -n` (explicitly excludes `zte_feature_anti_misoperate_nubia` and non-gaming UI/lockscreen/AOD flags) + automatic **2-bootloop auto-disable guard** (`>= 3` incomplete boots).

@@ -18,8 +18,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-DEFAULT_SOURCES_DIR = Path(r"E:\antigravity\RM12_Port_Workspace\07_KernelSU_Modules")
-DEFAULT_OUT_ZIP = DEFAULT_SOURCES_DIR / "RM12_GameSpace_Standalone_A16_v12.0.21-r1.zip"
+DEFAULT_SOURCES_DIR = Path(r"E:\antigravity\03_RM10S_Pro_Mods_And_Ports\RM12_Port_Workspace\07_KernelSU_Modules")
+DEFAULT_OUT_ZIP = DEFAULT_SOURCES_DIR / "RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip"
 
 EXEC_PATHS = {
     "META-INF/com/google/android/update-binary",
@@ -158,7 +158,7 @@ def build_module(repo_root: Path, sources_dir: Path, out_zip: Path, write_docs: 
         apk_rows = [(src, arc, sz) for src, arc, sz, _ in entries_meta if arc.endswith(".apk")]
         lib_rows = [(src, arc, sz) for src, arc, sz, _ in entries_meta if arc.endswith(".so")]
         doc = [
-            "# Included APKs, Native Libraries & Configs (`v12.0.21-r1`)",
+            "# Included APKs, Native Libraries & Configs (`v12.0.21-r2`)",
             "",
             f"- **Flashable Module ZIP:** `{out_zip.name}`",
             f"- **ZIP Size:** `{total_size:,}` bytes (`{total_size / (1024 * 1024):.2f} MB`, ~`{sum(sz for _, _, sz, _ in entries_meta) / (1024 * 1024):.2f} MB` uncompressed)",
@@ -188,6 +188,7 @@ def build_module(repo_root: Path, sources_dir: Path, out_zip: Path, write_docs: 
             "",
             "- `/vendor/etc/perf/qapegameconfig.txt` — SoC-agnostic RM12 QAPE game config table (SELinux `u:object_r:vendor_configs_file:s0` restored in `customize.sh` & `post-fs-data.sh`; NO `SM8850` thermal/powerhint files).",
             "- `/system/etc/zte_power_policy.xml` — RM12 alarm & heartbeat gaming power policies.",
+            "- `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` — Native privileged permission allowlist for all 4 bundled `/system/priv-app/` gaming APKs (`cn.nubia.gamelauncher`, `cn.nubia.fan`, `cn.nubia.keymapcenter`, `cn.nubia.virtualgamehandle`), fixing `ro.control_privapp_permissions=enforce` bootloops on RedMagicOS `11.0.5 EU`, `11.0.4 GB`, and `11.0.13 CN`.",
             "- `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml` — Native hidden-API exemption for all `20` gaming packages.",
             "- `post-fs-data.sh` — `43` verified-safe `ro.vendor.feature.*` gaming flags via `resetprop -n` (explicitly excludes `zte_feature_anti_misoperate_nubia` and non-gaming UI/lockscreen/AOD flags) + automatic **2-bootloop auto-disable guard** (`>= 3` incomplete boots).",
             "",

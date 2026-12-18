@@ -33,12 +33,12 @@ jobs:
       - name: Prepare bridge APK artifact
         run: |
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk ../dist/RM12GameSpaceBridge-v1.0.0.apk
-          ls -lh ../dist/RM12GameSpaceBridge-v1.0.0.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist/RM12GameSpaceBridge-v1.0.1.apk
+          ls -lh ../dist/RM12GameSpaceBridge-v1.0.1.apk
 
       - name: Upload RM12GameSpaceBridge APK
         uses: actions/upload-artifact@v4
         with:
-          name: RM12GameSpaceBridge-v1.0.0
-          path: dist/RM12GameSpaceBridge-v1.0.0.apk
+          name: RM12GameSpaceBridge-v1.0.1
+          path: dist/RM12GameSpaceBridge-v1.0.1.apk
           if-no-files-found: error

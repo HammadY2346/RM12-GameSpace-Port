@@ -1,4 +1,4 @@
-# RM12 Pro+ GameSpace Standalone Port (`v12.0.21-r1`)
+# RM12 Pro+ GameSpace Standalone Port (`v12.0.21-r2`)
 
 **Standalone RedMagic 12 Pro+ (`RedMagicOS 12.0.21` / NebulaOS 3.0) GameSpace & Gaming Suite for the RedMagic 10S Pro (`NX789J`, RedMagicOS 11 / Android 16).**
 
@@ -8,13 +8,13 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 
 ## What's Included
 
-1. **Standalone Flashable Module (`RM12_GameSpace_Standalone_A16_v12.0.21-r1.zip`, `1,162,254,849` B / `1108.41 MB`):**
+1. **Standalone Flashable Module (`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`, `1,162,255,542` B / `1108.41 MB`):**
    - **All 20 RM12 Gaming APKs** (`ZIP_STORED`, zero `oat/` bloat): `GameSpace`, `GameAssist`, `GameFloatWindow`, `GameAIAsst`, `NubiaGameNotes`, `NubiaGamepad_160`, `VirtualGameHandle`, `KeyMapCenter_magic`, `PCGameLauncher`, `StreamGame`, `XStreamGame-moonlight`, `NBFan`, `ColorFulLight`, `GamePluginTrigger`, `NetworkAcceleration`, `GameConfig`, `NubiaGameHelperModule`, `NBGameMagicVoice`, `NBHighLights_RedMagic`, and `PCGameHub` (+ 3 `arm64` `.so` libraries). See [docs/INCLUDED_APPS.md](docs/INCLUDED_APPS.md) for the complete size and path breakdown.
    - **SoC-Agnostic QAPE & Power Policy:** `/vendor/etc/perf/qapegameconfig.txt` (with automatic `u:object_r:vendor_configs_file:s0` SELinux context restoration so `QapeService` / QTI Perf HAL reads it cleanly) + `/system/etc/zte_power_policy.xml`. Zero `SM8850` thermal/powerhint files are included so your `SM8750-AC` thermals stay stock-safe.
-   - **43 Verified Gaming Feature Flags + Native Hidden-API Whitelist:** Restores all Energy Cube `Show` color-filter options, 5 `Adjust operation` sliders, AI/Super Resolution/Audio/Network plugin flags via `resetprop -n` (explicitly excluding `zte_feature_anti_misoperate_nubia` so the physical red Competitive switch works normally), plus `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml`.
+   - **43 Verified Gaming Feature Flags + Native Privapp & Hidden-API Whitelists:** Restores all Energy Cube `Show` color-filter options, 5 `Adjust operation` sliders, AI/Super Resolution/Audio/Network plugin flags via `resetprop -n` (explicitly excluding `zte_feature_anti_misoperate_nubia` so the physical red Competitive switch works normally), `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` (fixing `ro.control_privapp_permissions=enforce` bootloops on Global/EU `11.0.4`/`11.0.5` and CN `11.0.13`), plus `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml`.
    - **Built-in Bootloop Guard:** Automatically disables the module if 3 consecutive boots fail to complete (`sys.boot_completed=1` clears the counter).
 
-2. **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.0.apk` under [`bridge/`](bridge/)):**
+2. **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.1.apk` under [`bridge/`](bridge/)):**
    - **Why it is required:** RM12 Pro+ gaming APKs are signed with RedMagic's `85FE217EAF539FC3` platform certificate instead of NX789J's `DB4E3AB7` key, and Android 16 drops them to `default` / `untrusted_app` SELinux context unless bridged — which breaks real-time FPS (`0 FPS`), GPU clock (`000 MHz`), and system permissions.
    - **What `RM12 GameSpace Bridge` provides (and nothing else):**
      - Scoped platform trust & `SELinuxMMAC` `platform_app` mapping restricted strictly to the 19 RM12 gaming `/system` packages signed with `85FE217EAF539FC3`
@@ -30,7 +30,7 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 
 ## Requirements
 
-- **Device & Firmware:** RedMagic 10S Pro (`NX789J`), RedMagicOS 11 (Android 16 / SDK 36) — **tested on RedMagicOS 11.0.12 CN**.
+- **Device & Firmware:** RedMagic 10S Pro (`NX789J`), RedMagicOS 11 (Android 16 / SDK 36) — **verified against `11.0.5MR1_EU`, `11.0.12 CN`, and `11.0.13MR CN`**.
 - **Root:** KernelSU / SukiSU (recommended) or Magisk / APatch.
 - **LSPosed:** Zygisk-LSPosed installed and working (for `RM12 GameSpace Bridge`).
 - **Overlay Space:** At least **`1.2 GB`** free space in `modules.img` / `/data/adb/modules` overlayfs (`meta-overlayfsx` allocates `1.9 GB` total by default — ensure existing modules leave >= 1.2 GB free).
@@ -39,15 +39,15 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 
 ## Installation
 
-1. Download **`RM12_GameSpace_Standalone_A16_v12.0.21-r1.zip`**, **`RM12GameSpaceBridge-v1.0.0.apk`**, and **`SHA256SUMS.txt`** from [GitHub Releases (`v12.0.21-r1`)](https://github.com/HammadY2346/RM12-GameSpace-Port/releases/tag/v12.0.21-r1).
+1. Download **`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`**, **`RM12GameSpaceBridge-v1.0.1.apk`**, and **`SHA256SUMS.txt`** from [GitHub Releases (`v12.0.21-r2`)](https://github.com/HammadY2346/RM12-GameSpace-Port/releases/tag/v12.0.21-r2).
 2. Verify file checksums against `SHA256SUMS.txt`.
-3. Install **`RM12GameSpaceBridge-v1.0.0.apk`** as a normal APK.
+3. Install **`RM12GameSpaceBridge-v1.0.1.apk`** as a normal APK.
 4. Open **LSPosed Manager → Modules → RM12 GameSpace Bridge → Enable**, and make sure all **4 scopes** are checked:
    - `System Framework` (`android`)
    - `Game Space` (`cn.nubia.gamelauncher`)
    - `Game Assist` (`cn.nubia.gameassist`)
    - `RedMagic Moments` (`cn.nubia.gamehighlights`)
-5. Flash **`RM12_GameSpace_Standalone_A16_v12.0.21-r1.zip`** in **KernelSU / SukiSU / Magisk Manager**.
+5. Flash **`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`** in **KernelSU / SukiSU / Magisk Manager**.
 6. Perform a **full Restart** (`Power -> Restart`).
 
 ---
@@ -64,7 +64,7 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 - [`module/`](module/) — Module scripts (`customize.sh`, `post-fs-data.sh`, `service.sh`, `uninstall.sh`), QAPE/Power policy configs, and hidden-API whitelist XML.
 - [`scripts/build_module.py`](scripts/build_module.py) — Reproducible module ZIP builder & verifier (`ZIP_STORED` APKs, LF check, `oat/` check).
 - [`bridge/`](bridge/) — Full Gradle source & Robolectric unit tests for `RM12 GameSpace Bridge`.
-- [`.github/workflows/build-bridge.yml`](.github/workflows/build-bridge.yml) — GitHub Actions CI building and unit-testing `RM12GameSpaceBridge-v1.0.0.apk`.
+- [`.github/workflows/build-bridge.yml`](.github/workflows/build-bridge.yml) — GitHub Actions CI building and unit-testing `RM12GameSpaceBridge-v1.0.1.apk`.
 - [`docs/INCLUDED_APPS.md`](docs/INCLUDED_APPS.md) · [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
 ## Credits & Disclaimer
