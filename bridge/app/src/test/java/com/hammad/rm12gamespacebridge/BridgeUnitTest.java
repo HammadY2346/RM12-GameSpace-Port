@@ -95,5 +95,18 @@ public class BridgeUnitTest {
         List<String> expanded = GameAssistBridge.withAllPlugins(orig, null, null);
         assertNotNull(expanded);
         assertTrue(expanded.contains("sound_effect"));
+
+        Object plat = new String("plat_sig");
+        Object equalCopy = new String("plat_sig");
+        Object other = new String("other_sig");
+        assertTrue(FrameworkBridge.isPlatformSigningDetails(plat, plat));
+        assertTrue(FrameworkBridge.isPlatformSigningDetails(equalCopy, plat));
+        assertFalse(FrameworkBridge.isPlatformSigningDetails(other, plat));
+        assertFalse(FrameworkBridge.isPlatformSigningDetails(null, plat));
+
+        List<String> filtered = FrameworkBridge.filterUnavailableRm12QnnNativeLibs(
+                Arrays.asList("libQnnHtp.so", "libcdsprpc.so", "libQnnSystem.so"));
+        assertEquals(Arrays.asList("libcdsprpc.so"), filtered);
+        assertNull(FrameworkBridge.filterUnavailableRm12QnnNativeLibs(Arrays.asList("libcdsprpc.so")));
     }
 }

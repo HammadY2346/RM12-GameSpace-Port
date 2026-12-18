@@ -120,6 +120,56 @@ final class FrameworkBridge {
 
     // ---- 1. Scoped RM12 gaming signature, SELinux platform_app & hidden-API trust ----
 
+    static boolean isPlatformSigningDetails(Object candidate, Object platform) {
+        if (candidate == null || platform == null) return false;
+        if (candidate == platform) return true;
+        try {
+            return candidate.equals(platform);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isScopedRm12PermTarget(Object[] args) {
+        if (args == null) return false;
+        for (Object a : args) {
+            if (a == null) continue;
+            try {
+                String pkgName = (String) XposedHelpers.callMethod(a, "getPackageName");
+                boolean sys = false;
+                boolean hasMeta = false;
+                try {
+                    sys = (Boolean) XposedHelpers.callMethod(a, "isSystem");
+                    hasMeta = true;
+                } catch (Throwable ignored) { }
+                if (!sys) {
+                    try {
+                        Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
+                        hasMeta = true;
+                        if (androidPkg != null) sys = isSystemParsedPkg(androidPkg, 0);
+                    } catch (Throwable ignored) { }
+                }
+                Object sd = null;
+                try {
+                    sd = XposedHelpers.callMethod(a, "getSigningDetails");
+                    hasMeta = true;
+                } catch (Throwable ignored) { }
+                if (!hasMeta) continue;
+                if (pkgName != null && RM12_GAMING_PKGS.contains(pkgName) && sys) {
+                    if (sd == null) {
+                        try {
+                            Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
+                            if (androidPkg != null) sd = XposedHelpers.callMethod(androidPkg, "getSigningDetails");
+                        } catch (Throwable ignored) { }
+                    }
+                    return isRm12SigningDetails(sd);
+                }
+                return false;
+            } catch (Throwable ignored) { }
+        }
+        return false;
+    }
+
     private static boolean isSystemAppInfo(ApplicationInfo ai) {
         return ai != null && (ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
     }
@@ -267,6 +317,7 @@ final class FrameworkBridge {
                         if (RM12_GAMING_PKGS.contains(pkgName) && isSystemParsedPkg(parsedPkg, parseFlags) && isRm12SigningDetails(sd)) {
                             XposedHelpers.callMethod(parsedPkg, "setSignedWithPlatformKey", true);
                             try { XposedHelpers.callMethod(parsedPkg, "setNonSdkApiRequested", true); } catch (Throwable ignored) { }
+                            stripUnavailableRm12QnnNativeLibs(parsedPkg, pkgName);
                             HookUtil.logI("applyPolicy trusted RM12 gaming app: " + pkgName);
                         }
                     } catch (Throwable t) {
@@ -278,48 +329,43 @@ final class FrameworkBridge {
 
         XC_MethodHook permHook = new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
-                if (Boolean.TRUE.equals(p.getResult()) || p.args == null) return;
-                for (Object a : p.args) {
-                    if (a == null) continue;
-                    try {
-                        String pkgName = (String) XposedHelpers.callMethod(a, "getPackageName");
-                        boolean sys = false;
-                        boolean hasMeta = false;
-                        try {
-                            sys = (Boolean) XposedHelpers.callMethod(a, "isSystem");
-                            hasMeta = true;
-                        } catch (Throwable ignored) { }
-                        if (!sys) {
-                            try {
-                                Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
-                                hasMeta = true;
-                                if (androidPkg != null) sys = isSystemParsedPkg(androidPkg, 0);
-                            } catch (Throwable ignored) { }
-                        }
-                        Object sd = null;
-                        try {
-                            sd = XposedHelpers.callMethod(a, "getSigningDetails");
-                            hasMeta = true;
-                        } catch (Throwable ignored) { }
-                        if (!hasMeta) continue;
-                        if (pkgName != null && RM12_GAMING_PKGS.contains(pkgName) && sys) {
-                            if (sd == null) {
-                                try {
-                                    Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
-                                    if (androidPkg != null) sd = XposedHelpers.callMethod(androidPkg, "getSigningDetails");
-                                } catch (Throwable ignored) { }
-                            }
-                            if (isRm12SigningDetails(sd)) p.setResult(Boolean.TRUE);
-                        }
-                        return;
-                    } catch (Throwable ignored) { }
-                }
+                if (Boolean.TRUE.equals(p.getResult())) return;
+                if (isScopedRm12PermTarget(p.args)) p.setResult(Boolean.TRUE);
+            }
+        };
+        XC_MethodHook privAppAllowlistHook = new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if (isScopedRm12PermTarget(p.args)) p.setResult(Boolean.TRUE);
             }
         };
         Class<?> appIdPolicy = HookUtil.cls(cl, "com.android.server.permission.access.permission.AppIdPermissionPolicy");
-        if (appIdPolicy != null) HookUtil.hookAll(appIdPolicy, "shouldGrantPermissionBySignature", permHook);
+        if (appIdPolicy != null) {
+            HookUtil.deoptimizeAll(appIdPolicy, "checkPrivilegedPermissionAllowlistIfNeeded");
+            HookUtil.deoptimizeAll(appIdPolicy, "getPrivilegedPermissionAllowlistState");
+            HookUtil.deoptimizeAll(appIdPolicy, "shouldGrantPrivilegedOrOemPermission");
+            HookUtil.hookAll(appIdPolicy, "shouldGrantPermissionBySignature", permHook);
+            if (!HookUtil.findAll(appIdPolicy, "checkPrivilegedPermissionAllowlistIfNeeded").isEmpty()) {
+                HookUtil.hookAll(appIdPolicy, "checkPrivilegedPermissionAllowlistIfNeeded", privAppAllowlistHook);
+            }
+            if (!HookUtil.findAll(appIdPolicy, "getPrivilegedPermissionAllowlistState").isEmpty()) {
+                HookUtil.hookAll(appIdPolicy, "getPrivilegedPermissionAllowlistState", privAppAllowlistHook);
+            }
+            if (!HookUtil.findAll(appIdPolicy, "shouldGrantPrivilegedOrOemPermission").isEmpty()) {
+                HookUtil.hookAll(appIdPolicy, "shouldGrantPrivilegedOrOemPermission", permHook);
+            }
+        }
         Class<?> permMgrImpl = HookUtil.cls(cl, "com.android.server.pm.permission.PermissionManagerServiceImpl");
-        if (permMgrImpl != null) HookUtil.hookAll(permMgrImpl, "shouldGrantPermissionBySignature", permHook);
+        if (permMgrImpl != null) {
+            HookUtil.deoptimizeAll(permMgrImpl, "checkPrivilegedPermissionAllowlist");
+            HookUtil.deoptimizeAll(permMgrImpl, "getPrivilegedPermissionAllowlistState");
+            HookUtil.hookAll(permMgrImpl, "shouldGrantPermissionBySignature", permHook);
+            if (!HookUtil.findAll(permMgrImpl, "checkPrivilegedPermissionAllowlist").isEmpty()) {
+                HookUtil.hookAll(permMgrImpl, "checkPrivilegedPermissionAllowlist", privAppAllowlistHook);
+            }
+            if (!HookUtil.findAll(permMgrImpl, "getPrivilegedPermissionAllowlistState").isEmpty()) {
+                HookUtil.hookAll(permMgrImpl, "getPrivilegedPermissionAllowlistState", privAppAllowlistHook);
+            }
+        }
 
         if (pmsu != null) {
             HookUtil.hookAll(pmsu, "compareSignatures", new XC_MethodHook() {
@@ -330,7 +376,8 @@ final class FrameworkBridge {
                     Object plat = platformSigningDetails;
                     if (plat == null) return;
                     Object a = p.args[0], b = p.args[1];
-                    if ((a == plat && isRm12SigningDetails(b)) || (b == plat && isRm12SigningDetails(a))) {
+                    if ((isPlatformSigningDetails(a, plat) && isRm12SigningDetails(b))
+                            || (isPlatformSigningDetails(b, plat) && isRm12SigningDetails(a))) {
                         p.setResult(0);
                     }
                 }
@@ -361,6 +408,75 @@ final class FrameworkBridge {
                     }
                 }
             });
+        }
+
+        Class<?> sharedLibsCls = HookUtil.cls(cl, "com.android.server.pm.SharedLibrariesImpl");
+        if (sharedLibsCls != null) {
+            HookUtil.deoptimizeAll(sharedLibsCls, "collectSharedLibraryInfos");
+            HookUtil.hookAll(sharedLibsCls, "collectSharedLibraryInfos", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam p) {
+                    if (p.args == null || p.args.length < 1 || p.args[0] == null) return;
+                    Object pkg = p.args[0];
+                    if (pkg instanceof List) return;
+                    String pkgName;
+                    try {
+                        Object rawName = XposedHelpers.callMethod(pkg, "getPackageName");
+                        if (!(rawName instanceof String)) return;
+                        pkgName = (String) rawName;
+                    } catch (Throwable ignored) {
+                        return;
+                    }
+                    if (!RM12_GAMING_PKGS.contains(pkgName) || !isSystemParsedPkg(pkg, 0)) return;
+                    try {
+                        Object sd = XposedHelpers.callMethod(pkg, "getSigningDetails");
+                        if (isRm12SigningDetails(sd)) {
+                            stripUnavailableRm12QnnNativeLibs(pkg, pkgName);
+                        }
+                    } catch (Throwable ignored) { }
+                }
+            });
+        }
+    }
+
+    /** Filters out RM12 QNN libs absent from stock vendor public.libraries.txt; returns null if unchanged. */
+    static List<String> filterUnavailableRm12QnnNativeLibs(List<String> libs) {
+        if (libs == null || libs.isEmpty()) return null;
+        List<String> filtered = new ArrayList<>(libs.size());
+        boolean removed = false;
+        for (String lib : libs) {
+            if ("libQnnHtp.so".equals(lib) || "libQnnSystem.so".equals(lib)) {
+                removed = true;
+            } else {
+                filtered.add(lib);
+            }
+        }
+        if (!removed) return null;
+        return filtered.isEmpty() ? Collections.emptyList() : filtered;
+    }
+
+    private static void stripUnavailableRm12QnnNativeLibs(Object parsedPkg, String pkgName) {
+        if (parsedPkg == null) return;
+        try {
+            Object raw;
+            try {
+                raw = XposedHelpers.getObjectField(parsedPkg, "usesNativeLibraries");
+            } catch (Throwable ignored) {
+                raw = XposedHelpers.callMethod(parsedPkg, "getUsesNativeLibraries");
+            }
+            if (!(raw instanceof List)) return;
+            List<?> rawList = (List<?>) raw;
+            if (rawList.isEmpty()) return;
+            List<String> cur = new ArrayList<>(rawList.size());
+            for (Object item : rawList) {
+                if (item instanceof String) cur.add((String) item);
+            }
+            List<String> filtered = filterUnavailableRm12QnnNativeLibs(cur);
+            if (filtered != null) {
+                XposedHelpers.setObjectField(parsedPkg, "usesNativeLibraries", filtered);
+                HookUtil.logI("stripped unavailable RM12 QNN uses-native-library from " + pkgName + " -> " + filtered);
+            }
+        } catch (Throwable t) {
+            HookUtil.logE("stripRm12QnnNativeLibs " + pkgName, t);
         }
     }
 

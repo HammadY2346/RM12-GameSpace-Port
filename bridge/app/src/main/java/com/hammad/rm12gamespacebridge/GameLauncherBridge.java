@@ -103,13 +103,18 @@ final class GameLauncherBridge {
             if (c != null) HookUtil.hook(HookUtil.find(c, "getBoolean", String.class, boolean.class), flagHook);
         }
 
-        Class<?> perfUtils = XposedHelpers.findClassIfExists("cn.nubia.gamelauncher.gamecontrolpanel.utils.PerformanceUtils", cl);
-        if (perfUtils != null) {
-            HookUtil.hook(HookUtil.find(perfUtils, "hasGyroSenFun", String.class), new XC_MethodHook() {
-                @Override protected void afterHookedMethod(MethodHookParam p) {
-                    p.setResult(Boolean.TRUE);
-                }
-            });
+        for (String perfClsName : new String[]{
+                "cn.nubia.gamelauncher.gamecontrolpanel.utils.PerformanceUtils",
+                "cn.nubia.gamelauncher.gamecontrolpanel.PerformanceUtils"
+        }) {
+            Class<?> perfUtils = XposedHelpers.findClassIfExists(perfClsName, cl);
+            if (perfUtils != null) {
+                HookUtil.hook(HookUtil.find(perfUtils, "hasGyroSenFun", String.class), new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        p.setResult(Boolean.TRUE);
+                    }
+                });
+            }
         }
 
         Class<?> pcv = XposedHelpers.findClassIfExists("cn.nubia.gamelauncher.gamecontrolpanel.PerformanceCircleView", cl);
