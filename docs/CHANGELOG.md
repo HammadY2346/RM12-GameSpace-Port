@@ -6,7 +6,11 @@ Tested/verified against **RedMagic 10S Pro (`NX789J`)** Android 16 dumps: **`Red
 
 - **Fixed `ro.control_privapp_permissions=enforce` bootloop on Global/EU (`11.0.4 GB` / `11.0.5MR1_EU`) and CN (`11.0.13MR`):**
   - Bundled `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` covering all 4 `/system/priv-app/` gaming packages (`cn.nubia.gamelauncher`, `cn.nubia.fan`, `cn.nubia.keymapcenter`, `cn.nubia.virtualgamehandle`), adding the missing `GET_ACCOUNTS_PRIVILEGED` (and EU-missing `READ_PRIVILEGED_PHONE_STATE` / `STOP_APP_SWITCHES`) entries required by RM12 `GameSpace.apk`.
-- **Upgraded LSPosed Bridge to `RM12GameSpaceBridge-v1.0.1.apk`:**
+- **Upgraded LSPosed Bridge to `RM12GameSpaceBridge-v1.0.2.apk` (hotfix for `11.0.13CN` black screen):**
+  - Fixed Vector LSPosed (`zygisk_vector`) `system_server` skip by matching `android` regardless of `lp.processName` (`"system"` vs `"android"`) in `Entry.shouldHandlePackage`.
+  - Deoptimized `InstallPackageHelper` callers of `ScanPackageUtils.applyPolicy` (`scanPackageForInitLI`, `scanPackageNew`, `scanSystemPackageTracedLI`, `scanSystemPackageLI`, `commitReconciledScanResultLocked`) and captured `platformSigningDetails` from `applyPolicy` arg `platformPkg`.
+  - Hardened `SELinuxMMAC.getSeInfo` and `isScopedRm12PermTarget` to fall back to `getAndroidPackage().getSigningDetails()` / remaining arguments so upgrades over stock `11.0.13CN` never return early on stale `PackageSetting` signing details.
+- **Previous `v1.0.1` Bridge changes:**
   - Added scoped `privAppAllowlistHook` on `AppIdPermissionPolicy` (`checkPrivilegedPermissionAllowlistIfNeeded`, `getPrivilegedPermissionAllowlistState`, `shouldGrantPrivilegedOrOemPermission`) and `PermissionManagerServiceImpl` (`checkPrivilegedPermissionAllowlist`, `getPrivilegedPermissionAllowlistState`) with `deoptimizeAll(...)`.
   - Replaced brittle `==` reference check in `compareSignatures` with `isPlatformSigningDetails` (`.equals()` fallback).
   - Added `filterUnavailableRm12QnnNativeLibs` / `stripUnavailableRm12QnnNativeLibs` (`libQnnHtp.so` / `libQnnSystem.so`) in `ScanPackageUtils.applyPolicy` and `SharedLibrariesImpl.collectSharedLibraryInfos`.

@@ -14,15 +14,18 @@ public final class Entry implements IXposedHookLoadPackage {
     private static final String SELF_PKG = "com.hammad.rm12gamespacebridge";
     private static final Set<String> LOADED = new HashSet<>();
 
+    static boolean shouldHandlePackage(String pkg, String processName) {
+        if (pkg == null) return false;
+        if ("android".equals(pkg)) return true; // Vector LSPosed uses processName="system", classic LSPosed uses "android"
+        return pkg.equals(processName) || pkg.startsWith("cn.nubia.game");
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) {
         final String pkg = lp.packageName;
-        if (pkg == null) return;
-        boolean main = pkg.equals(lp.processName);
-        boolean allProcs = pkg.startsWith("cn.nubia.game");
-        if (!main && !allProcs) return;
+        if (!shouldHandlePackage(pkg, lp.processName)) return;
 
-        final String key = pkg + "|" + lp.processName;
+        final String key = "android".equals(pkg) ? "android" : (pkg + "|" + lp.processName);
         synchronized (LOADED) {
             if (!LOADED.add(key)) return;
         }
@@ -34,6 +37,7 @@ public final class Entry implements IXposedHookLoadPackage {
                         XC_MethodReplacement.returnConstant(true));
                 return;
             }
+            HookUtil.logI("dispatch " + pkg + " (proc=" + lp.processName + ")");
             if ("android".equals(pkg)) {
                 FrameworkBridge.install(lp.classLoader);
             } else if ("cn.nubia.gamelauncher".equals(pkg)) {

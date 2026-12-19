@@ -8,8 +8,8 @@ android {
         applicationId = "com.hammad.rm12gamespacebridge"
         minSdk = 34
         targetSdk = 35
-        versionCode = (System.getenv("VERSION_CODE") ?: "2").toInt()
-        versionName = "1.0.1"
+        versionCode = (System.getenv("VERSION_CODE") ?: "3").toInt()
+        versionName = "1.0.2"
     }
 
     val keystorePath = System.getenv("BRIDGE_KEYSTORE")?.takeIf { it.isNotEmpty() }?.let { file(it) }

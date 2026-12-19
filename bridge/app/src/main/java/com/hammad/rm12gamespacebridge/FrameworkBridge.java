@@ -156,13 +156,15 @@ final class FrameworkBridge {
                 } catch (Throwable ignored) { }
                 if (!hasMeta) continue;
                 if (pkgName != null && RM12_GAMING_PKGS.contains(pkgName) && sys) {
-                    if (sd == null) {
-                        try {
-                            Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
-                            if (androidPkg != null) sd = XposedHelpers.callMethod(androidPkg, "getSigningDetails");
-                        } catch (Throwable ignored) { }
-                    }
-                    return isRm12SigningDetails(sd);
+                    if (isRm12SigningDetails(sd)) return true;
+                    try {
+                        Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
+                        if (androidPkg != null) {
+                            Object pkgSd = XposedHelpers.callMethod(androidPkg, "getSigningDetails");
+                            if (isRm12SigningDetails(pkgSd)) return true;
+                        }
+                    } catch (Throwable ignored) { }
+                    return false;
                 }
                 return false;
             } catch (Throwable ignored) { }
@@ -241,6 +243,12 @@ final class FrameworkBridge {
         HookUtil.deoptimizeAll(scanPkgUtils, "scanPackageOnly");
         HookUtil.deoptimizeAll(scanPkgUtils, "applyPolicy");
         HookUtil.deoptimizeAll(XposedHelpers.findClassIfExists("com.android.server.pm.InitAppsHelper", cl), "initSystemApps");
+        Class<?> iph = XposedHelpers.findClassIfExists("com.android.server.pm.InstallPackageHelper", cl);
+        HookUtil.deoptimizeAll(iph, "scanPackageForInitLI");
+        HookUtil.deoptimizeAll(iph, "scanPackageNew");
+        HookUtil.deoptimizeAll(iph, "scanSystemPackageTracedLI");
+        HookUtil.deoptimizeAll(iph, "scanSystemPackageLI");
+        HookUtil.deoptimizeAll(iph, "commitReconciledScanResultLocked");
 
         if (signingDetailsCls != null) {
             XC_MethodHook scopedCapHook = new XC_MethodHook() {
@@ -307,6 +315,12 @@ final class FrameworkBridge {
                         }
                     }
                     if (parsedPkg == null) return;
+                    if (platformSigningDetails == null && p.args.length >= 3 && p.args[2] != null) {
+                        try {
+                            Object platSd = XposedHelpers.callMethod(p.args[2], "getSigningDetails");
+                            if (platSd != null) platformSigningDetails = platSd;
+                        } catch (Throwable ignored) { }
+                    }
                     try {
                         String pkgName = (String) XposedHelpers.callMethod(parsedPkg, "getPackageName");
                         Object sd = XposedHelpers.callMethod(parsedPkg, "getSigningDetails");
@@ -394,17 +408,39 @@ final class FrameworkBridge {
                     if (!(res instanceof String)) return;
                     String seInfo = (String) res;
                     if (!seInfo.startsWith("default")) return;
+                    boolean matchedPkg = false;
+                    boolean sys = false;
+                    boolean rm12 = false;
                     for (Object a : p.args) {
                         if (a == null) continue;
+                        String pkgName;
                         try {
-                            String pkgName = (String) XposedHelpers.callMethod(a, "getPackageName");
-                            if (pkgName == null || !RM12_GAMING_PKGS.contains(pkgName)) return;
+                            Object rawName = XposedHelpers.callMethod(a, "getPackageName");
+                            if (!(rawName instanceof String)) continue;
+                            pkgName = (String) rawName;
+                        } catch (Throwable ignored) {
+                            continue;
+                        }
+                        if (!RM12_GAMING_PKGS.contains(pkgName)) return;
+                        matchedPkg = true;
+                        if (isSystemParsedPkg(a, 0)) sys = true;
+                        try {
                             Object sd = XposedHelpers.callMethod(a, "getSigningDetails");
-                            if (isSystemParsedPkg(a, 0) && isRm12SigningDetails(sd)) {
-                                p.setResult("platform" + seInfo.substring("default".length()));
-                            }
-                            return;
+                            if (isRm12SigningDetails(sd)) rm12 = true;
                         } catch (Throwable ignored) { }
+                        if (!rm12) {
+                            try {
+                                Object androidPkg = XposedHelpers.callMethod(a, "getAndroidPackage");
+                                if (androidPkg != null) {
+                                    if (isSystemParsedPkg(androidPkg, 0)) sys = true;
+                                    Object pkgSd = XposedHelpers.callMethod(androidPkg, "getSigningDetails");
+                                    if (isRm12SigningDetails(pkgSd)) rm12 = true;
+                                }
+                            } catch (Throwable ignored) { }
+                        }
+                    }
+                    if (matchedPkg && sys && rm12) {
+                        p.setResult("platform" + seInfo.substring("default".length()));
                     }
                 }
             });

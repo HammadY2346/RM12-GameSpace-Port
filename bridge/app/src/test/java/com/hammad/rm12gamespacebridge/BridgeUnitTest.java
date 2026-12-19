@@ -109,4 +109,15 @@ public class BridgeUnitTest {
         assertEquals(Arrays.asList("libcdsprpc.so"), filtered);
         assertNull(FrameworkBridge.filterUnavailableRm12QnnNativeLibs(Arrays.asList("libcdsprpc.so")));
     }
+
+    @Test
+    public void entryHandlesVectorAndClassicSystemServerProcessNames() {
+        assertTrue(Entry.shouldHandlePackage("android", "android"));
+        assertTrue(Entry.shouldHandlePackage("android", "system"));
+        assertTrue(Entry.shouldHandlePackage("android", "system_server"));
+        assertTrue(Entry.shouldHandlePackage("android", null));
+        assertTrue(Entry.shouldHandlePackage("cn.nubia.gamelauncher", "com.nubia.tgkservice"));
+        assertFalse(Entry.shouldHandlePackage("com.android.systemui", "com.android.systemui:other"));
+        assertFalse(Entry.shouldHandlePackage(null, "system"));
+    }
 }

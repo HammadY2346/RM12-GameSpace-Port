@@ -14,7 +14,7 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
    - **43 Verified Gaming Feature Flags + Native Privapp & Hidden-API Whitelists:** Restores all Energy Cube `Show` color-filter options, 5 `Adjust operation` sliders, AI/Super Resolution/Audio/Network plugin flags via `resetprop -n` (explicitly excluding `zte_feature_anti_misoperate_nubia` so the physical red Competitive switch works normally), `/system/etc/permissions/privapp-permissions-rm12gamespace.xml` (fixing `ro.control_privapp_permissions=enforce` bootloops on Global/EU `11.0.4`/`11.0.5` and CN `11.0.13`), plus `/system/etc/sysconfig/hiddenapi-package-whitelist-rm12gamespace.xml`.
    - **Built-in Bootloop Guard:** Automatically disables the module if 3 consecutive boots fail to complete (`sys.boot_completed=1` clears the counter).
 
-2. **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.1.apk` under [`bridge/`](bridge/)):**
+2. **Open-Source LSPosed Bridge (`RM12GameSpaceBridge-v1.0.2.apk` under [`bridge/`](bridge/)):**
    - **Why it is required:** RM12 Pro+ gaming APKs are signed with RedMagic's `85FE217EAF539FC3` platform certificate instead of NX789J's `DB4E3AB7` key, and Android 16 drops them to `default` / `untrusted_app` SELinux context unless bridged — which breaks real-time FPS (`0 FPS`), GPU clock (`000 MHz`), and system permissions.
    - **What `RM12 GameSpace Bridge` provides (and nothing else):**
      - Scoped platform trust & `SELinuxMMAC` `platform_app` mapping restricted strictly to the 19 RM12 gaming `/system` packages signed with `85FE217EAF539FC3`
@@ -39,9 +39,9 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 
 ## Installation
 
-1. Download **`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`**, **`RM12GameSpaceBridge-v1.0.1.apk`**, and **`SHA256SUMS.txt`** from [GitHub Releases (`v12.0.21-r2`)](https://github.com/HammadY2346/RM12-GameSpace-Port/releases/tag/v12.0.21-r2).
+1. Download **`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`**, **`RM12GameSpaceBridge-v1.0.2.apk`**, and **`SHA256SUMS.txt`** from [GitHub Releases (`v12.0.21-r2`)](https://github.com/HammadY2346/RM12-GameSpace-Port/releases/tag/v12.0.21-r2).
 2. Verify file checksums against `SHA256SUMS.txt`.
-3. Install **`RM12GameSpaceBridge-v1.0.1.apk`** as a normal APK.
+3. Install **`RM12GameSpaceBridge-v1.0.2.apk`** as a normal APK.
 4. Open **LSPosed Manager → Modules → RM12 GameSpace Bridge → Enable**, and make sure all **4 scopes** are checked:
    - `System Framework` (`android`)
    - `Game Space` (`cn.nubia.gamelauncher`)
@@ -64,7 +64,7 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
 - [`module/`](module/) — Module scripts (`customize.sh`, `post-fs-data.sh`, `service.sh`, `uninstall.sh`), QAPE/Power policy configs, and hidden-API whitelist XML.
 - [`scripts/build_module.py`](scripts/build_module.py) — Reproducible module ZIP builder & verifier (`ZIP_STORED` APKs, LF check, `oat/` check).
 - [`bridge/`](bridge/) — Full Gradle source & Robolectric unit tests for `RM12 GameSpace Bridge`.
-- [`.github/workflows/build-bridge.yml`](.github/workflows/build-bridge.yml) — GitHub Actions CI building and unit-testing `RM12GameSpaceBridge-v1.0.1.apk`.
+- [`.github/workflows/build-bridge.yml`](.github/workflows/build-bridge.yml) — GitHub Actions CI building and unit-testing `RM12GameSpaceBridge-v1.0.2.apk`.
 - [`docs/INCLUDED_APPS.md`](docs/INCLUDED_APPS.md) · [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 
 ## Credits & Disclaimer
