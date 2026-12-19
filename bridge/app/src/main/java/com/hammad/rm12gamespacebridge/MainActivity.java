@@ -59,6 +59,16 @@ public class MainActivity extends Activity {
         setBottomMargin(scopeCard, 14);
         root.addView(scopeCard);
 
+        LinearLayout ksuCard = makeCard("#1B1710", "#D99B26");
+        ksuCard.addView(makeText("KernelSU / SukiSU Setup (Prevents Black Screen)", 15f, Color.parseColor("#FFD166"), true));
+        ksuCard.addView(makeText(
+                "• KernelSU / SukiSU Manager → Settings → Unmount modules (by default) → OFF\n"
+                        + "• Or keep global unmount ON for banking apps: Superuser → ⋮ Show system apps → Game Space, Game Assist & RM12 gaming apps → Custom profile → Unmount modules = OFF (without granting root)\n"
+                        + "• SuSFS / ZygiskSU / hybrid_mount: make sure cn.nubia.gamelauncher and RM12 gaming apps are NOT unmounted, then Reboot.",
+                13f, Color.parseColor("#E6DCC8"), false));
+        setBottomMargin(ksuCard, 14);
+        root.addView(ksuCard);
+
         LinearLayout featuresCard = makeCard("#131924", "#273142");
         featuresCard.addView(makeText("Included Bridges", 15f, Color.WHITE, true));
         featuresCard.addView(makeText(
@@ -77,8 +87,8 @@ public class MainActivity extends Activity {
         LinearLayout testedCard = makeCard("#131924", "#273142");
         testedCard.addView(makeText("Tested Environment", 15f, Color.WHITE, true));
         testedCard.addView(makeText(
-                "Tested on RedMagic 10S Pro (NX789J) running RedMagicOS 11.0.12 CN (Android 16 / SDK 36). "
-                        + "Perform a full Restart after enabling all 4 LSPosed scopes.",
+                "Tested on RedMagic 10S Pro (NX789J) running RedMagicOS 11.0.5 EU & 11.0.12–11.0.13 CN (Android 16 / SDK 36). "
+                        + "Perform a full Restart after enabling all 4 LSPosed scopes and disabling Unmount modules.",
                 13f, Color.parseColor("#C2CCDC"), false));
         root.addView(testedCard);
 

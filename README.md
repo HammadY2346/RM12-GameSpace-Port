@@ -48,7 +48,19 @@ This repository packages **only the gaming stack** from RedMagic 12 Pro+ into a 
    - `Game Assist` (`cn.nubia.gameassist`)
    - `RedMagic Moments` (`cn.nubia.gamehighlights`)
 5. Flash **`RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`** in **KernelSU / SukiSU / Magisk Manager**.
-6. Perform a **full Restart** (`Power -> Restart`).
+6. **KernelSU / SukiSU / SuSFS (`hybrid_mount`) — Prevent Black Screen:**
+   - Open **KernelSU / SukiSU Manager → Settings → Unmount modules (by default) → OFF**.
+   - *(Or to keep global unmount ON for banking apps)*: **Superuser → ⋮ Show system apps →** open **Game Space (`cn.nubia.gamelauncher`)**, **Game Assist (`cn.nubia.gameassist`)**, and the other RM12 gaming apps → **Custom profile → Unmount modules = OFF** (do not grant root).
+   - In **SuSFS / ZygiskSU / `hybrid_mount`** settings (if they have an unmount list or hide-mounts option), make sure `cn.nubia.gamelauncher` and the RM12 gaming apps are **not** unmounted.
+7. Perform a **full Restart** (`Power -> Restart`).
+
+---
+
+## Troubleshooting
+
+- **Game Space opens to a black screen (crash on launch):**
+  - If logcat shows `Failed to parse XML configuration from resourcelib_file_paths` in `cn.nubia.gamelauncher` or `ClassNotFoundException: PluginMemoryContentProvider` in `cn.nubia.gameassist`, KernelSU / SuSFS / `hybrid_mount` is unmounting the module overlay inside non-root app processes while `system_server` sees the RM12 APKs (split-brain mount).
+  - **Fix:** Disable **Unmount modules** in KernelSU / SukiSU Manager (globally, or per-app via Custom profile for Game Space, Game Assist, and the other RM12 gaming apps without granting root), ensure SuSFS / ZygiskSU / `hybrid_mount` is not hiding/unmounting them, and **Restart**.
 
 ---
 

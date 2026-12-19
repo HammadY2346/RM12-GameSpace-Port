@@ -10,6 +10,7 @@ Tested/verified against **RedMagic 10S Pro (`NX789J`)** Android 16 dumps: **`Red
   - Fixed Vector LSPosed (`zygisk_vector`) `system_server` skip by matching `android` regardless of `lp.processName` (`"system"` vs `"android"`) in `Entry.shouldHandlePackage`.
   - Deoptimized `InstallPackageHelper` callers of `ScanPackageUtils.applyPolicy` (`scanPackageForInitLI`, `scanPackageNew`, `scanSystemPackageTracedLI`, `scanSystemPackageLI`, `commitReconciledScanResultLocked`) and captured `platformSigningDetails` from `applyPolicy` arg `platformPkg`.
   - Hardened `SELinuxMMAC.getSeInfo` and `isScopedRm12PermTarget` to fall back to `getAndroidPackage().getSigningDetails()` / remaining arguments so upgrades over stock `11.0.13CN` never return early on stale `PackageSetting` signing details.
+  - Added KernelSU / SukiSU / SuSFS (`hybrid_mount`) **Unmount modules = OFF** setup instructions (global or per-app Custom profile without root) to `README.md`, `MainActivity.java`, and `customize.sh` to prevent split-brain black-screen crashes on `11.0.13CN`.
 - **Previous `v1.0.1` Bridge changes:**
   - Added scoped `privAppAllowlistHook` on `AppIdPermissionPolicy` (`checkPrivilegedPermissionAllowlistIfNeeded`, `getPrivilegedPermissionAllowlistState`, `shouldGrantPrivilegedOrOemPermission`) and `PermissionManagerServiceImpl` (`checkPrivilegedPermissionAllowlist`, `getPrivilegedPermissionAllowlistState`) with `deoptimizeAll(...)`.
   - Replaced brittle `==` reference check in `compareSignatures` with `isPlatformSigningDetails` (`.equals()` fallback).
