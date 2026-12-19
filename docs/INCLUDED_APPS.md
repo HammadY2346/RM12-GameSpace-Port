@@ -1,8 +1,8 @@
 # Included APKs, Native Libraries & Configs (`v12.0.21-r2`)
 
 - **Flashable Module ZIP:** `RM12_GameSpace_Standalone_A16_v12.0.21-r2.zip`
-- **ZIP Size:** `1,162,255,542` bytes (`1108.41 MB`, ~`1123.05 MB` uncompressed)
-- **ZIP SHA-256:** `5895647dce3197625dcc854ca291076c98039f552ba97805bc9257e17bca5955`
+- **ZIP Size:** `1,162,255,686` bytes (`1108.41 MB`, ~`1123.05 MB` uncompressed)
+- **ZIP SHA-256:** `b6b2e44a6ea10aea4e50d48e38593e5ea17b582ecc7f8d203cbf5a4a2754e936`
 - **Packaged APKs:** `20` (`ZIP_STORED`, zero `oat/` bloat) + `13` `arm64` native libraries for PCGameHub
 
 ## 1. Gaming APKs (`20` apps)
